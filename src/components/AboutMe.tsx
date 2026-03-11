@@ -1,55 +1,55 @@
-import { useEffect, useState } from 'react'
-import { ABOUT_ME_FIELDS, base_url, type AboutMeFieldKey } from '../utils/constants.ts'
-
-type AboutMeData = Record<AboutMeFieldKey, string>
-
-const ABOUT_ME_KEY = 'about_me'
-const ABOUT_ME_TS_KEY = 'about_me_ts'
-const MONTH_MS = 2_592_000_000
-
-const parseCachedAboutMe = (): AboutMeData | null => {
-  const raw = localStorage.getItem(ABOUT_ME_KEY)
-
-  if (!raw) {
-    return null
-  }
-
-  try {
-    return JSON.parse(raw) as AboutMeData
-  } catch {
-    return null
-  }
-}
+import {characters, defaultHero, period_month} from "../utils/constants.ts";
+import {useEffect, useState} from "react";
+import {useParams} from "react-router";
+import ErrorPage from "./ErrorPage.tsx";
 
 const AboutMe = () => {
-  const [aboutMe, setAboutMe] = useState<AboutMeData | null>(parseCachedAboutMe)
+    const {heroId = defaultHero} = useParams();
+    const [hero, setHero] = useState(() => {
+        const hero = JSON.parse(localStorage.getItem(heroId)!);
+        if (hero && ((Date.now() - hero.timestamp) < period_month)) {
+            return hero.payload;
+        }
+    });
 
-  useEffect(() => {
-    const timestamp = localStorage.getItem(ABOUT_ME_TS_KEY)
-    const isExpired = !timestamp || Date.now() - Number(timestamp) > MONTH_MS
+    useEffect(() => {
+        if (!(heroId in characters)) {
+            return;
+        }
+        if (!hero) {
+            fetch(`${characters[heroId as keyof typeof characters].url}`)
+                .then(response => response.json())
+                .then(data => {
+                    const info = {
+                        name: data.name,
+                        gender: data.gender,
+                        birth_year: data.birth_year,
+                        height: data.height,
+                        mass: data.mass,
+                        hair_color: data.hair_color,
+                        skin_color: data.skin_color,
+                        eye_color: data.eye_color
+                    }
+                    setHero(info);
+                    localStorage.setItem(heroId, JSON.stringify({
+                        payload: info,
+                        timestamp: Date.now()
+                    }));
+                })
+        }
+    }, [heroId])
 
-    if (!aboutMe || isExpired) {
-      fetch(`${base_url}/v1/peoples/1`)
-        .then((res) => res.json() as Promise<AboutMeData>)
-        .then((data) => {
-          setAboutMe(data)
-          localStorage.setItem(ABOUT_ME_KEY, JSON.stringify(data))
-          localStorage.setItem(ABOUT_ME_TS_KEY, String(Date.now()))
-        })
-    }
-  }, [aboutMe])
-
-  if (!aboutMe) return <div>Loading...</div>
-
-  return (
-    <div className="text-center text-6xl text-amber-400">
-      {ABOUT_ME_FIELDS.map(({ label, key }) => (
-        <div key={key}>
-          {label}: {aboutMe[key]}
-        </div>
-      ))}
-    </div>
-  )
+    return (heroId in characters) ? (
+        <>
+            {(!!hero) &&
+                <div className={'text-3xl text-justify tracking-widest leading-14 ml-8'}>
+                    {Object.keys(hero).map(key => <p key={key}>
+                        <span className={'text-3xl capitalize'}>{key.replace('_', ' ')}</span>: {hero[key]}
+                    </p>)}
+                </div>
+            }
+        </>
+    ) : <ErrorPage/>
 }
 
-export default AboutMe
+export default AboutMe;
