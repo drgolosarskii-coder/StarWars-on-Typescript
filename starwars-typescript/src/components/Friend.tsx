@@ -1,3 +1,5 @@
+import {characters} from "../utils/constants.ts";
+
 type FriendProps = {
   friend: string
   pos: number
@@ -14,7 +16,7 @@ const Friend = ({ friend, pos }: FriendProps) => {
     styles += ' rounded-bl-3xl'
   }
 
-  return <img className={styles} src={friend} alt="Friend" />
+  return <img className={styles} src={characters[friend].img} alt={characters[friend].name}/>
 }
 
 export default Friend

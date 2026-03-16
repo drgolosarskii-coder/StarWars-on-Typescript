@@ -1,21 +1,15 @@
-import { useContext } from 'react'
-import { ChangePageContext } from '../utils/context.ts'
-import type { PageName } from '../utils/constants.ts'
+import Button from "./ui/Button.tsx";
+import { NavLink } from "react-router";
+import {useContext} from "react";
+import {ChangePageContext} from "../utils/context.ts";
 
-type NavItemProps = {
-  itemTitle: PageName
-}
-
-const NavItem = ({ itemTitle }: NavItemProps) => {
-  const { setPage } = useContext(ChangePageContext)
-
+const NavItem = ({ itemTitle }) => {
+    const {hero} = useContext(ChangePageContext)
   return (
-    <div
-      onClick={() => setPage(itemTitle)}
-      className="cursor-pointer rounded-md border bg-danger px-3 hover:bg-red-400 hover:text-white"
-    >
-      {itemTitle}
-    </div>
+      <NavLink to={`/${itemTitle.toLocaleLowerCase()/${hero}}`}>
+        <Button>{itemTitle}</Button>
+      </NavLink>
+
   )
 }
 

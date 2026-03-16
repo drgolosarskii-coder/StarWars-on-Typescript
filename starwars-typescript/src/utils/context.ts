@@ -1,14 +1,14 @@
 import { createContext, type Dispatch, type SetStateAction } from 'react'
-import { navItems, type PageName } from './constants.ts'
+import { defaultHero, type HeroName } from './constants.ts'
 
 export type ChangePageContextValue = {
-  page: PageName
-  setPage: Dispatch<SetStateAction<PageName>>
+  hero: HeroName
+  ChangeHero: Dispatch<SetStateAction<HeroName>>
 }
 
 const defaultContextValue: ChangePageContextValue = {
-  page: navItems[0],
-  setPage: (() => undefined) as Dispatch<SetStateAction<PageName>>,
+  hero: defaultHero,
+  ChangeHero: (() => undefined) as Dispatch<SetStateAction<HeroName>>,
 }
 
 export const ChangePageContext = createContext<ChangePageContextValue>(defaultContextValue)
